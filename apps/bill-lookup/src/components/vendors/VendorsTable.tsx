@@ -51,6 +51,7 @@ export function VendorsTable({ allVendors }: VendorsTableProps) {
     pageIndex: 0,
     pageSize: 10,
   });
+  const [payByTypeFilter, setPayByTypeFilter] = useState<string>("");
   const [showCsvExport, setShowCsvExport] = useState<boolean>(false);
   const [showMoreInfo, setShowMoreInfo] = useState<boolean>(false);
   const [sorting, setSorting] = useState<SortingState>([
@@ -63,6 +64,13 @@ export function VendorsTable({ allVendors }: VendorsTableProps) {
 
     const filters: ColumnFiltersState = [];
 
+    if (payByTypeFilter.length > 0) {
+      filters.push({
+        id: "payByType",
+        value: payByTypeFilter.toUpperCase(),
+      });
+    }
+
     if (vendorNameFilter.length > 0) {
       filters.push({
         id: "name",
@@ -72,7 +80,7 @@ export function VendorsTable({ allVendors }: VendorsTableProps) {
 
     setColumnFilters(filters);
 
-  }, [vendorNameFilter]);
+  }, [payByTypeFilter, vendorNameFilter]);
 
   // Handle the "CSV Export" modal close
   function handleCsvExportClose() {
@@ -137,13 +145,13 @@ export function VendorsTable({ allVendors }: VendorsTableProps) {
       id: "accountType",
     }),
 
-    columnHelper.display({
-      cell: info => {
-        return <span>{info.row.original.paymentInformation?.payByType || "n/a"}</span>
-      },
-      header: "Pay By Type",
-      id: "payByType",
-    }),
+    columnHelper.accessor(
+      row => row.paymentInformation?.payByType || "n/a",
+      {
+        header: "Pay By Type",
+        id: "payByType",
+      }
+    ),
 
     columnHelper.display({
       cell: info => {
@@ -229,6 +237,16 @@ export function VendorsTable({ allVendors }: VendorsTableProps) {
             placeholder="Enter part of name"
             setTextFieldFilter={setVendorNameFilter}
             textFieldFilter={vendorNameFilter}
+          />
+        </Col>
+
+        <Col>
+          <TextFieldFilter
+            controlId="payByTypeFilter"
+            label="Filter by Pay By Type:"
+            placeholder="Enter part of pay by type"
+            setTextFieldFilter={setPayByTypeFilter}
+            textFieldFilter={payByTypeFilter}
           />
         </Col>
 
